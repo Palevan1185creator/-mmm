@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ماشین حساب حرفه‌ای</title>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);min-height:100vh;padding:20px}
+        .container{max-width:1200px;margin:0 auto}
+        .header{text-align:center;margin-bottom:40px;animation:slideDown .6s ease-out}
+        @keyframes slideDown{from{opacity:0;transform:translateY(-30px)}to{opacity:1;transform:translateY(0)}}
+        .header h1{color:#fff;font-size:42px;margin-bottom:10px;text-shadow:3px 3px 6px rgba(0,0,0,.3)}
+        .header p{color:rgba(255,255,255,.9);font-size:18px;text-shadow:2px 2px 4px rgba(0,0,0,.2)}
+        .menu-container{background:rgba(255,255,255,.15);backdrop-filter:blur(10px);border-radius:25px;padding:15px;margin-bottom:30px;box-shadow:0 8px 32px rgba(0,0,0,.2)}
+        .tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+        .tab-btn{position:relative;padding:18px 25px;border:2px solid transparent;border-radius:15px;background:rgba(255,255,255,.2);color:#fff;cursor:pointer;font-size:17px;font-weight:600;transition:all .4s;display:flex;align-items:center;justify-content:center;gap:10px;overflow:hidden}
+        .tab-btn:hover{background:rgba(255,255,255,.3);transform:translateY(-5px) scale(1.05);box-shadow:0 10px 25px rgba(0,0,0,.3);border-color:rgba(255,255,255,.5)}
+        .tab-btn.active{background:linear-gradient(135deg,#fff,#f0f0f0);color:#667eea;transform:translateY(-3px);box-shadow:0 15px 35px rgba(0,0,0,.3);border-color:#fff}
+        .tab-icon{font-size:24px}
+        .tab-content{display:none}.tab-content.active{display:block}
+
+        .calculator,.scientific-calculator{background:linear-gradient(145deg,#fff,#f5f5f5);border-radius:25px;padding:35px;margin:0 auto;box-shadow:0 25px 60px rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.8)}
+        .calculator{max-width:450px}.scientific-calculator{max-width:700px}
+
+        .display{background:linear-gradient(135deg,#2c3e50,#34495e);color:#fff;padding:25px;border-radius:15px;margin-bottom:25px;min-height:90px;text-align:right;font-size:36px;word-break:break-all;box-shadow:inset 0 4px 8px rgba(0,0,0,.3);font-family:'Courier New',monospace;letter-spacing:2px;direction:ltr}
+        .buttons{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+        .scientific-buttons{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+
+        button{padding:22px;font-size:20px;border:none;border-radius:12px;cursor:pointer;font-weight:bold;transition:all .3s;position:relative;overflow:hidden}
+        button:hover{transform:translateY(-3px) scale(1.05);box-shadow:0 8px 20px rgba(0,0,0,.3)}
+        button:active{transform:translateY(1px) scale(.98)}
+        .btn-number{background:linear-gradient(145deg,#ecf0f1,#d5dbdb);color:#2c3e50;box-shadow:0 4px 10px rgba(0,0,0,.15)}
+        .btn-operator{background:linear-gradient(145deg,#3498db,#2980b9);color:#fff;box-shadow:0 4px 10px rgba(52,152,219,.4)}
+        .btn-equals{background:linear-gradient(145deg,#2ecc71,#27ae60);color:#fff;grid-column:span 2;box-shadow:0 4px 10px rgba(46,204,113,.4)}
+        .btn-clear{background:linear-gradient(145deg,#e74c3c,#c0392b);color:#fff;box-shadow:0 4px 10px rgba(231,76,60,.4)}
+        .btn-function{background:linear-gradient(145deg,#9b59b6,#8e44ad);color:#fff;font-size:15px;box-shadow:0 4px 10px rgba(155,89,182,.4)}
+
+        .sci-number{background:linear-gradient(145deg,#ecf0f1,#d5dbdb);color:#2c3e50;font-size:18px}
+        .sci-operator{background:linear-gradient(145deg,#3498db,#2980b9);color:#fff;font-size:18px}
+        .sci-trig{background:linear-gradient(145deg,#e67e22,#d35400);color:#fff;font-size:14px}
+        .sci-advanced{background:linear-gradient(145deg,#16a085,#138d75);color:#fff;font-size:13px}
+        .sci-clear{background:linear-gradient(145deg,#e74c3c,#c0392b);color:#fff;font-size:18px}
+        .sci-equals{background:linear-gradient(145deg,#2ecc71,#27ae60);color:#fff}
+
+        .mode-toggle{display:flex;justify-content:center;gap:10px;margin-bottom:15px}
+        .mode-btn{padding:8px 16px;border:2px solid #e0e0e0;border-radius:8px;background:#fff;cursor:pointer;font-size:14px;font-weight:bold;transition:all .3s}
+        .mode-btn.active{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border-color:#667eea}
+
+        .converter-app{background:linear-gradient(145deg,#fff,#f5f5f5);border-radius:25px;padding:0;max-width:500px;margin:0 auto;box-shadow:0 25px 60px rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.8);overflow:hidden;position:relative}
+        .converter-header{padding:24px;border-bottom:1px solid #e0e0e0;font-size:18px;font-weight:700;color:#667eea;display:flex;align-items:center;gap:12px;position:relative;z-index:1}
+        .converter-header::before{content:'⚙️';font-size:24px}
+        .converter-pane{padding:24px;position:relative;z-index:1}
+        .unit-cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin-bottom:24px}
+        .unit-cat{all:unset;cursor:pointer;padding:10px 14px;font-size:12px;font-weight:600;color:#666;border:1.5px solid #ddd;border-radius:12px;transition:all .2s;font-family:'Vazirmatn',sans-serif;text-align:center}
+        .unit-cat:hover{color:#667eea;border-color:#667eea}
+        .unit-cat.active{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border-color:transparent;box-shadow:0 6px 20px rgba(102,126,234,.3)}
+        .conv-block{background:linear-gradient(180deg,#f8f9fa,#f0f0f0);border:1px solid #e0e0e0;border-radius:16px;overflow:hidden}
+        .conv-row{display:flex;align-items:center;padding:18px 20px;gap:12px;border-bottom:1px solid #e0e0e0}
+        .conv-row:last-child{border-bottom:none}
+        .conv-input{flex:1;background:transparent;border:none;font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:700;color:#667eea;outline:none;direction:ltr;min-width:0}
+        .conv-input::placeholder{color:#aaa}
+        .conv-input:focus{color:#764ba2}
+        select.conv-sel{background:#fff;border:1.5px solid #ddd;border-radius:10px;padding:8px 10px;font-family:'Vazirmatn',sans-serif;font-size:13px;font-weight:600;color:#333;outline:none;cursor:pointer;min-width:120px}
+        select.conv-sel:focus{border-color:#667eea}
+        .swap-btn{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;width:40px;height:40px;background:linear-gradient(135deg,#667eea,#764ba2);border-radius:50%;font-size:18px;color:#fff;transition:all .2s;margin:8px auto;box-shadow:0 6px 20px rgba(102,126,234,.3);font-weight:700}
+        .swap-btn:hover{transform:rotate(180deg) scale(1.1)}
+        .conv-formula{font-size:12px;color:#666;text-align:center;margin-top:16px;font-family:'JetBrains Mono',monospace;min-height:18px;padding:12px;background:rgba(102,126,234,.05);border-radius:10px;border:1px solid #e0e0e0}
+        .conv-ratio{font-size:11px;color:#999;text-align:center;margin-top:12px;font-family:'JetBrains Mono',monospace}
+
+        .programmer{background:linear-gradient(145deg,#fff,#f5f5f5);border-radius:25px;padding:35px;max-width:550px;margin:0 auto;box-shadow:0 25px 60px rgba(0,0,0,.3)}
+        .base-btns{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:25px}
+        .base-btn{padding:15px;border:2px solid #e0e0e0;border-radius:12px;background:#fff;cursor:pointer;font-weight:bold;font-size:16px;transition:all .3s}
+        .base-btn:hover{border-color:#667eea;transform:translateY(-2px)}
+        .base-btn.active{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border-color:#667eea;transform:scale(1.05)}
+        .conversions{background:linear-gradient(145deg,#f8f9fa,#e9ecef);padding:20px;border-radius:15px;margin-bottom:20px}
+        .conversion-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #dee2e6}
+        .conversion-row:last-child{border-bottom:none}
+        .conversion-row strong{color:#667eea}
+
+        .input-group{margin-bottom:20px}
+        .input-group label{display:block;margin-bottom:8px;font-weight:bold;color:#2c3e50;font-size:16px}
+        .input-group input,.input-group select{width:100%;padding:15px;border:2px solid #e0e0e0;border-radius:10px;font-size:16px;transition:all .3s;background:#fff}
+        .input-group input:focus{outline:none;border-color:#667eea;box-shadow:0 0 0 3px rgba(102,126,234,.1)}
+
+        .graph{background:linear-gradient(145deg,#fff,#f5f5f5);border-radius:25px;padding:35px;max-width:950px;margin:0 auto;box-shadow:0 25px 60px rgba(0,0,0,.3)}
+        .graph-canvas-wrapper{position:relative;margin-top:20px;border-radius:15px;overflow:hidden;border:2px solid #e0e0e0;background:#fff}
+        #canvas{width:100%;height:500px;display:block;cursor:crosshair}
+        .graph-coords{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.7);color:#0f0;padding:6px 12px;border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:12px;pointer-events:none;z-index:5;direction:ltr}
+        .graph-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px;margin-bottom:15px}
+        .graph-func-list{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+        .func-row{display:flex;gap:10px;align-items:center}
+        .func-row input[type="text"]{flex:1;padding:12px 15px;border:2px solid #e0e0e0;border-radius:10px;font-size:16px;font-family:'JetBrains Mono',monospace;direction:ltr}
+        .func-row input[type="text"]:focus{outline:none;border-color:#667eea}
+        .func-color{width:40px;height:40px;border:none;border-radius:10px;cursor:pointer;padding:0}
+        .func-remove{width:40px;height:40px;border-radius:10px;border:2px solid #e74c3c;background:#fff;color:#e74c3c;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+        .func-remove:hover{background:#e74c3c;color:#fff}
+        .graph-actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px}
+        .btn-draw{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;padding:14px 28px;border:none;border-radius:12px;cursor:pointer;font-size:16px;font-weight:bold;flex:1;min-width:140px;box-shadow:0 6px 16px rgba(102,126,234,.4)}
+        .btn-draw:hover{transform:translateY(-3px)}
+        .btn-graph-secondary{padding:14px 20px;border:2px solid #667eea;border-radius:12px;cursor:pointer;font-size:14px;font-weight:bold;background:#fff;color:#667eea}
+        .btn-graph-secondary:hover{background:#667eea;color:#fff;transform:translateY(-2px)}
+        .graph-presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}
+        .preset-btn{padding:8px 14px;border:1.5px solid #ddd;border-radius:8px;background:#fafafa;cursor:pointer;font-size:13px;font-family:'JetBrains Mono',monospace;color:#555}
+        .preset-btn:hover{border-color:#667eea;color:#667eea;background:#f0f0ff;transform:translateY(-2px)}
+        .graph-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:15px;padding:15px;background:#f8f9fa;border-radius:12px;font-size:13px;color:#555;direction:ltr;font-family:'JetBrains Mono',monospace}
+        .graph-info span{display:flex;align-items:center;gap:6px}
+
+        .footer{text-align:center;color:#fff;margin-top:40px;padding:20px;font-size:14px;opacity:.8}
+        @media(max-width:768px){
+            .header h1{font-size:28px}
+            .header p{font-size:14px}
+            .tabs{grid-template-columns:1fr 1fr}
+            .tab-btn{padding:12px 8px;font-size:14px;gap:6px}
+            .tab-icon{font-size:18px}
+            .display{font-size:24px;padding:18px;min-height:65px;letter-spacing:1px}
+            button{padding:14px;font-size:16px;border-radius:10px}
+            .calculator,.scientific-calculator{padding:20px;border-radius:18px}
+            .scientific-calculator{max-width:100%}
+            .scientific-buttons{grid-template-columns:repeat(5,1fr);gap:6px}
+            .scientific-buttons button{padding:10px 4px;font-size:13px;border-radius:8px}
+            .sci-number{font-size:15px}
+            .sci-operator{font-size:15px}
+            .sci-trig{font-size:11px}
+            .sci-advanced{font-size:10px}
+            .sci-clear{font-size:15px}
+            .sci-equals{font-size:13px}
+            .mode-toggle{gap:6px;margin-bottom:10px}
+            .mode-btn{padding:6px 10px;font-size:12px}
+            .buttons{gap:8px}
+            .btn-function{font-size:13px}
+            .unit-cats{grid-template-columns:repeat(2,1fr)}
+            .programmer{padding:20px}
+            .graph{padding:20px}
+            .graph-controls{grid-template-columns:1fr 1fr}
+            .func-row input[type="text"]{font-size:14px;padding:10px}
+        }
+
+        /* دکمه تم */
+        .theme-toggle{position:fixed;top:20px;left:20px;z-index:999;width:56px;height:56px;border-radius:50%;border:none;cursor:pointer;font-size:26px;display:flex;align-items:center;justify-content:center;transition:all .4s;box-shadow:0 4px 20px rgba(0,0,0,.3);background:rgba(255,255,255,.2);backdrop-filter:blur(10px)}
+        .theme-toggle:hover{transform:scale(1.15) rotate(20deg);box-shadow:0 6px 28px rgba(0,0,0,.4)}
+        .theme-toggle:active{transform:scale(.95)}
+
+        /* ===== حالت تاریک ===== */
+        body.dark{background:linear-gradient(135deg,#0f0f1a 0%,#1a1a2e 50%,#16213e 100%)}
+        body.dark .header h1{color:#e0e0e0;text-shadow:none}
+        body.dark .header p{color:rgba(255,255,255,.5)}
+        body.dark .menu-container{background:rgba(255,255,255,.06);box-shadow:0 8px 32px rgba(0,0,0,.5)}
+        body.dark .tab-btn{background:rgba(255,255,255,.08);color:rgba(255,255,255,.7)}
+        body.dark .tab-btn:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.2)}
+        body.dark .tab-btn.active{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border-color:#667eea}
+
+        body.dark .calculator,body.dark .scientific-calculator,body.dark .programmer,body.dark .graph{background:linear-gradient(145deg,#1e1e2e,#16162a);border:1px solid rgba(255,255,255,.08)}
+        body.dark .display{background:linear-gradient(135deg,#0a0a15,#111125);color:#00d4ff;box-shadow:inset 0 4px 12px rgba(0,0,0,.6)}
+
+        body.dark .btn-number{background:linear-gradient(145deg,#2a2a3e,#222236);color:#e0e0e0;box-shadow:0 4px 10px rgba(0,0,0,.4)}
+        body.dark .btn-number:hover{background:linear-gradient(145deg,#333348,#2a2a3e)}
+        body.dark .btn-operator{background:linear-gradient(145deg,#2563eb,#1d4ed8);box-shadow:0 4px 10px rgba(37,99,235,.4)}
+        body.dark .btn-equals{background:linear-gradient(145deg,#059669,#047857);box-shadow:0 4px 10px rgba(5,150,105,.4)}
+        body.dark .btn-clear{background:linear-gradient(145deg,#dc2626,#b91c1c);box-shadow:0 4px 10px rgba(220,38,38,.4)}
+        body.dark .btn-function{background:linear-gradient(145deg,#7c3aed,#6d28d9);box-shadow:0 4px 10px rgba(124,58,237,.4)}
+
+        body.dark .sci-number{background:linear-gradient(145deg,#2a2a3e,#222236);color:#e0e0e0}
+        body.dark .sci-operator{background:linear-gradient(145deg,#2563eb,#1d4ed8)}
+        body.dark .sci-trig{background:linear-gradient(145deg,#d97706,#b45309)}
+        body.dark .sci-advanced{background:linear-gradient(145deg,#0d9488,#0f766e)}
+        body.dark .sci-clear{background:linear-gradient(145deg,#dc2626,#b91c1c)}
+        body.dark .sci-equals{background:linear-gradient(145deg,#059669,#047857)}
+
+        body.dark .mode-btn{background:#1e1e2e;color:#aaa;border-color:#333}
+        body.dark .mode-btn.active{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border-color:#667eea}
+
+        body.dark .base-btn{background:#1e1e2e;color:#ccc;border-color:#333}
+        body.dark .base-btn:hover{border-color:#667eea}
+        body.dark .base-btn.active{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border-color:#667eea}
+        body.dark .conversions{background:linear-gradient(145deg,#1a1a2e,#16162a)}
+        body.dark .conversion-row{border-color:#333}
+        body.dark .conversion-row strong{color:#818cf8}
+        body.dark .conversion-row span{color:#ccc}
+
+        body.dark .input-group label{color:#ccc}
+        body.dark .input-group input,body.dark .input-group select{background:#1a1a2e;color:#e0e0e0;border-color:#333}
+        body.dark .input-group input:focus{border-color:#667eea;box-shadow:0 0 0 3px rgba(102,126,234,.2)}
+
+        body.dark .graph-canvas-wrapper{border-color:#333;background:#111}
+        body.dark .func-row input[type="text"]{background:#1a1a2e;color:#e0e0e0;border-color:#333}
+        body.dark .func-row input[type="text"]:focus{border-color:#667eea}
+        body.dark .func-remove{background:#1e1e2e;border-color:#dc2626;color:#dc2626}
+        body.dark .func-remove:hover{background:#dc2626;color:#fff}
+        body.dark .btn-graph-secondary{background:#1e1e2e;color:#818cf8;border-color:#818cf8}
+        body.dark .btn-graph-secondary:hover{background:#818cf8;color:#fff}
+        body.dark .preset-btn{background:#1a1a2e;color:#aaa;border-color:#333}
+        body.dark .preset-btn:hover{border-color:#667eea;color:#818cf8;background:#222236}
+        body.dark .graph-info{background:#1a1a2e;color:#aaa}
+        body.dark .graph h2,body.dark .programmer h2{color:#e0e0e0}
+
+        body.dark .converter-app{background:linear-gradient(145deg,#0a0e1a,#080c14);border-color:#1e2d45;box-shadow:0 32px 80px rgba(0,0,0,.7)}
+        body.dark .converter-header{color:#00d4ff;border-color:#1e2d45}
+        body.dark .unit-cat{color:#6a88a8;border-color:#253550}
+        body.dark .unit-cat:hover{color:#00d4ff;border-color:#00d4ff}
+        body.dark .unit-cat.active{background:linear-gradient(135deg,#00d4ff,#00ff88);color:#001a2a;border-color:transparent;box-shadow:0 6px 20px rgba(0,212,255,.3)}
+        body.dark .conv-block{background:linear-gradient(180deg,#151e2e,#111827);border-color:#1e2d45}
+        body.dark .conv-row{border-color:#1e2d45}
+        body.dark .conv-input{color:#00d4ff}
+        body.dark .conv-input::placeholder{color:#4a6080}
+        body.dark .conv-input:focus{color:#00ff88}
+        body.dark select.conv-sel{background:linear-gradient(135deg,#0d1e32,#0a1525);border-color:#253550;color:#e8f4ff}
+        body.dark select.conv-sel:focus{border-color:#00d4ff}
+        body.dark .swap-btn{background:linear-gradient(135deg,#00d4ff,#00ff88);color:#001a2a;box-shadow:0 6px 20px rgba(0,212,255,.2)}
+        body.dark .conv-formula{color:#6a88a8;background:rgba(0,212,255,.05);border-color:#1e2d45}
+        body.dark .conv-ratio{color:#4a6080}
+
+        body.dark .footer{color:rgba(255,255,255,.4)}
+        body.dark .theme-toggle{background:rgba(255,255,255,.1)}
+    </style>
+</head>
+<body>
+    <button class="theme-toggle" onclick="toggleTheme()" title="تغییر تم">🌙</button>
+    <div class="container">
+        <div class="header">
+            <h1>🧮 ماشین حساب حرفه‌ای</h1>
+            <p>قدرتمندترین ابزار محاسباتی آنلاین</p>
+        </div>
+        <div class="menu-container">
+            <div class="tabs">
+                <button class="tab-btn active" onclick="openTab('calc',this)"><span class="tab-icon">🔢</span><span>ماشین حساب</span></button>
+                <button class="tab-btn" onclick="openTab('scientific',this)"><span class="tab-icon">🔬</span><span>علمی</span></button>
+                <button class="tab-btn" onclick="openTab('converter',this)"><span class="tab-icon">🔄</span><span>تبدیل واحد</span></button>
+                <button class="tab-btn" onclick="openTab('programmer',this)"><span class="tab-icon">💻</span><span>برنامه‌نویس</span></button>
+                <button class="tab-btn" onclick="openTab('graph',this)"><span class="tab-icon">📊</span><span>رسم نمودار</span></button>
+            </div>
+        </div>
+
+        <!-- ماشین حساب معمولی -->
+        <div id="calc" class="tab-content active">
+            <div class="calculator">
+                <div class="mode-toggle">
+                    <button class="mode-btn active" onclick="setCalcMode('deg',this)">DEG (درجه)</button>
+                    <button class="mode-btn" onclick="setCalcMode('rad',this)">RAD (رادیان)</button>
+                </div>
+                <div class="display" id="calcDisplay" dir="ltr">0</div>
+                <div class="buttons">
+                    <button class="btn-clear" onclick="clearCalc()">C</button>
+                    <button class="btn-operator" onclick="insertCalc('(')">(</button>
+                    <button class="btn-operator" onclick="insertCalc(')')">)</button>
+                    <button class="btn-operator" onclick="insertCalc('/')">÷</button>
+                    <button class="btn-number" onclick="insertCalc('7')">7</button>
+                    <button class="btn-number" onclick="insertCalc('8')">8</button>
+                    <button class="btn-number" onclick="insertCalc('9')">9</button>
+                    <button class="btn-operator" onclick="insertCalc('*')">×</button>
+                    <button class="btn-number" onclick="insertCalc('4')">4</button>
+                    <button class="btn-number" onclick="insertCalc('5')">5</button>
+                    <button class="btn-number" onclick="insertCalc('6')">6</button>
+                    <button class="btn-operator" onclick="insertCalc('-')">−</button>
+                    <button class="btn-number" onclick="insertCalc('1')">1</button>
+                    <button class="btn-number" onclick="insertCalc('2')">2</button>
+                    <button class="btn-number" onclick="insertCalc('3')">3</button>
+                    <button class="btn-operator" onclick="insertCalc('+')">+</button>
+                    <button class="btn-number" onclick="insertCalc('0')">0</button>
+                    <button class="btn-number" onclick="insertCalc('.')">.</button>
+                    <button class="btn-equals" onclick="calculateCalc()">=</button>
+                </div>
+                <div style="margin-top:20px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+                    <button class="btn-function" onclick="addFunc('sin(')">sin</button>
+                    <button class="btn-function" onclick="addFunc('cos(')">cos</button>
+                    <button class="btn-function" onclick="addFunc('tan(')">tan</button>
+                    <button class="btn-function" onclick="addFunc('√(')">√</button>
+                    <button class="btn-function" onclick="appendCalc('²')">x²</button>
+                    <button class="btn-function" onclick="appendCalc('³')">x³</button>
+                    <button class="btn-function" onclick="addFunc('π')">π</button>
+                    <button class="btn-function" onclick="addFunc('log(')">log</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ماشین حساب علمی -->
+        <div id="scientific" class="tab-content">
+            <div class="scientific-calculator">
+                <div class="mode-toggle">
+                    <button class="mode-btn active" onclick="setSciMode('deg',this)">DEG (درجه)</button>
+                    <button class="mode-btn" onclick="setSciMode('rad',this)">RAD (رادیان)</button>
+                </div>
+                <div class="display" id="sciDisplay" dir="ltr">0</div>
+                <div class="scientific-buttons">
+                    <button class="sci-advanced" onclick="sciInsert('asin(')">asin</button>
+                    <button class="sci-advanced" onclick="sciInsert('acos(')">acos</button>
+                    <button class="sci-advanced" onclick="sciInsert('atan(')">atan</button>
+                    <button class="sci-advanced" onclick="sciInsert('sinh(')">sinh</button>
+                    <button class="sci-clear" onclick="clearSci()">C</button>
+                    <button class="sci-advanced" onclick="sciInsert('!')">x!</button>
+                    <button class="sci-advanced" onclick="sciInsert('∛(')">∛</button>
+                    <button class="sci-operator" onclick="sciInsert('e^(')">e^</button>
+                    <button class="sci-operator" onclick="sciInsert('10^(')">10^</button>
+                    <button class="sci-operator" onclick="sciInsert('/')">÷</button>
+                    <button class="sci-number" onclick="sciInsert('7')">7</button>
+                    <button class="sci-number" onclick="sciInsert('8')">8</button>
+                    <button class="sci-number" onclick="sciInsert('9')">9</button>
+                    <button class="sci-operator" onclick="sciInsert('*')">×</button>
+                    <button class="sci-trig" onclick="sciInsert('sin(')">sin</button>
+                    <button class="sci-number" onclick="sciInsert('4')">4</button>
+                    <button class="sci-number" onclick="sciInsert('5')">5</button>
+                    <button class="sci-number" onclick="sciInsert('6')">6</button>
+                    <button class="sci-operator" onclick="sciInsert('-')">−</button>
+                    <button class="sci-trig" onclick="sciInsert('cos(')">cos</button>
+                    <button class="sci-number" onclick="sciInsert('1')">1</button>
+                    <button class="sci-number" onclick="sciInsert('2')">2</button>
+                    <button class="sci-number" onclick="sciInsert('3')">3</button>
+                    <button class="sci-operator" onclick="sciInsert('+')">+</button>
+                    <button class="sci-trig" onclick="sciInsert('tan(')">tan</button>
+                    <button class="sci-number" onclick="sciInsert('0')">0</button>
+                    <button class="sci-number" onclick="sciInsert('.')">.</button>
+                    <button class="sci-equals" onclick="calculateSci()" style="grid-column:span 2">= محاسبه</button>
+                    <button class="sci-advanced" onclick="sciInsert('log(')">log</button>
+                </div>
+                <div style="margin-top:20px;display:grid;grid-template-columns:repeat(5,1fr);gap:10px">
+                    <button class="sci-advanced" onclick="sciInsert('π')">π</button>
+                    <button class="sci-advanced" onclick="sciInsert('e')">e</button>
+                    <button class="sci-operator" onclick="toggleParen()">( )</button>
+                    <button class="sci-advanced" onclick="sciInsert('√(')">√</button>
+                    <button class="sci-advanced" onclick="sciInsert('abs(')">|x|</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- تبدیل واحد -->
+        <div id="converter" class="tab-content">
+            <div class="converter-app">
+                <div class="converter-header">تبدیل واحد</div>
+                <div class="converter-pane">
+                    <div class="unit-cats" id="unit-cats"></div>
+                    <div class="conv-block">
+                        <div class="conv-row">
+                            <input class="conv-input" id="cv-from-val" type="number" placeholder="0" oninput="convertFrom()"/>
+                            <select class="conv-sel" id="cv-from-unit" onchange="convertFrom()"></select>
+                        </div>
+                        <div style="padding:4px 0;display:flex;justify-content:center"><button class="swap-btn" onclick="swapUnits()">⇅</button></div>
+                        <div class="conv-row">
+                            <input class="conv-input" id="cv-to-val" type="number" placeholder="0" oninput="convertTo()"/>
+                            <select class="conv-sel" id="cv-to-unit" onchange="convertFrom()"></select>
+                        </div>
+                    </div>
+                    <div class="conv-formula" id="conv-formula"></div>
+                    <div class="conv-ratio" id="conv-ratio"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ماشین حساب برنامه‌نویس -->
+        <div id="programmer" class="tab-content">
+            <div class="programmer">
+                <h2 style="margin-bottom:25px;color:#2c3e50;text-align:center;font-size:28px">💻 ماشین حساب برنامه‌نویس</h2>
+                <div class="base-btns">
+                    <button class="base-btn active" onclick="changeBase('DEC',this)">DEC</button>
+                    <button class="base-btn" onclick="changeBase('HEX',this)">HEX</button>
+                    <button class="base-btn" onclick="changeBase('OCT',this)">OCT</button>
+                    <button class="base-btn" onclick="changeBase('BIN',this)">BIN</button>
+                </div>
+                <div class="display" id="progDisplay" dir="ltr">0</div>
+                <div class="conversions">
+                    <div class="conversion-row"><strong>DEC:</strong><span id="decVal">0</span></div>
+                    <div class="conversion-row"><strong>HEX:</strong><span id="hexVal">0</span></div>
+                    <div class="conversion-row"><strong>OCT:</strong><span id="octVal">0</span></div>
+                    <div class="conversion-row"><strong>BIN:</strong><span id="binVal">0</span></div>
+                </div>
+                <div class="input-group"><label>عدد دهدهی:</label><input type="number" id="progInput" value="0" oninput="updateProgDisplay()"></div>
+            </div>
+        </div>
+
+        <!-- نمودار -->
+        <div id="graph" class="tab-content">
+            <div class="graph">
+                <h2 style="margin-bottom:20px;color:#2c3e50;text-align:center;font-size:28px">📊 رسم نمودار تابع</h2>
+                <p style="margin-bottom:8px;color:#888;font-size:14px">⚡ توابع آماده:</p>
+                <div class="graph-presets">
+                    <button class="preset-btn" onclick="setPreset('sin(x)')">sin(x)</button>
+                    <button class="preset-btn" onclick="setPreset('cos(x)')">cos(x)</button>
+                    <button class="preset-btn" onclick="setPreset('tan(x)')">tan(x)</button>
+                    <button class="preset-btn" onclick="setPreset('x^2')">x²</button>
+                    <button class="preset-btn" onclick="setPreset('x^3')">x³</button>
+                    <button class="preset-btn" onclick="setPreset('sqrt(x)')">√x</button>
+                    <button class="preset-btn" onclick="setPreset('1/x')">1/x</button>
+                    <button class="preset-btn" onclick="setPreset('log(x)')">log(x)</button>
+                    <button class="preset-btn" onclick="setPreset('|x|')">|x|</button>
+                    <button class="preset-btn" onclick="setPreset('2^x')">2^x</button>
+                </div>
+                <p style="margin-bottom:8px;color:#888;font-size:14px">📝 توابع:</p>
+                <div class="graph-func-list" id="funcList">
+                    <div class="func-row">
+                        <input type="color" class="func-color" value="#667eea">
+                        <input type="text" value="sin(x)" placeholder="مثلاً: sin(x), x^2, |2x|, abs(2x)">
+                        <button class="func-remove" onclick="removeFuncRow(this)">×</button>
+                    </div>
+                </div>
+                <button class="btn-graph-secondary" onclick="addFuncRow()" style="margin-bottom:15px">➕ افزودن تابع</button>
+                <div class="graph-controls">
+                    <div class="input-group"><label>از x:</label><input type="number" id="xMin" value="-10"></div>
+                    <div class="input-group"><label>تا x:</label><input type="number" id="xMax" value="10"></div>
+                    <div class="input-group"><label>از y:</label><input type="number" id="yMinInput" value="" placeholder="خودکار"></div>
+                    <div class="input-group"><label>تا y:</label><input type="number" id="yMaxInput" value="" placeholder="خودکار"></div>
+                </div>
+                <div class="graph-actions">
+                    <button class="btn-draw" onclick="drawGraph()">🎨 رسم نمودار</button>
+                    <button class="btn-graph-secondary" onclick="resetZoom()">🔄 ریست</button>
+                    <button class="btn-graph-secondary" onclick="exportGraph()">💾 ذخیره عکس</button>
+                </div>
+                <div class="graph-canvas-wrapper">
+                    <div class="graph-coords" id="graphCoords">x: 0  y: 0</div>
+                    <canvas id="canvas"></canvas>
+                </div>
+                <div class="graph-info" id="graphInfo"></div>
+            </div>
+        </div>
+
+        <div class="footer"><p>💫 ساخته شده با عشق و دقت | تمامی حقوق محفوظ است © 2024</p></div>
+    </div>
+
+<script>
+// ==================== تب‌ها ====================
+function openTab(name, btn) {
+    document.querySelectorAll('.tab-content').forEach(function(el){ el.classList.remove('active'); });
+    document.querySelectorAll('.tab-btn').forEach(function(el){ el.classList.remove('active'); });
+    document.getElementById(name).classList.add('active');
+    btn.classList.add('active');
+}
+
+// ==================== حالت درجه/رادیان ====================
+var calcAngleMode='deg', sciAngleMode='deg';
+function setCalcMode(m,btn){ calcAngleMode=m; btn.parentElement.querySelectorAll('.mode-btn').forEach(function(b){b.classList.remove('active')}); btn.classList.add('active'); }
+function setSciMode(m,btn){ sciAngleMode=m; btn.parentElement.querySelectorAll('.mode-btn').forEach(function(b){b.classList.remove('active')}); btn.classList.add('active'); }
+function degToRad(d){return d*Math.PI/180;}
+function radToDeg(r){return r*180/Math.PI;}
+function factorial(n){if(n<0)return NaN;if(n===0||n===1)return 1;if(n>170)return Infinity;n=Math.floor(n);var r=1;for(var i=2;i<=n;i++)r*=i;return r;}
+
+// ==================== ماشین حساب معمولی ====================
+function insertCalc(v){
+    var d=document.getElementById('calcDisplay');
+    var dv=v;if(v==='*')dv='×';if(v==='/')dv='÷';
+    if(d.textContent==='0'&&v>='0'&&v<='9')d.textContent=dv;
+    else if(d.textContent==='0'&&v==='.')d.textContent='0.';
+    else if(d.textContent==='0'&&(v==='('||v===')'))d.textContent=dv;
+    else d.textContent+=dv;
+}
+function clearCalc(){document.getElementById('calcDisplay').textContent='0';}
+function addFunc(f){var d=document.getElementById('calcDisplay');d.textContent=(d.textContent==='0'?'':d.textContent)+f;}
+function appendCalc(c){document.getElementById('calcDisplay').textContent+=c;}
+
+function calculateCalc(){
+    var d=document.getElementById('calcDisplay');
+    try{
+        var e=d.textContent.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/π/g,'('+Math.PI+')').replace(/²/g,'**2').replace(/³/g,'**3');
+        if(calcAngleMode==='deg'){
+            e=e.replace(/sin\(([^)]+)\)/g,'Math.sin(degToRad($1))');
+            e=e.replace(/cos\(([^)]+)\)/g,'Math.cos(degToRad($1))');
+            e=e.replace(/tan\(([^)]+)\)/g,'Math.tan(degToRad($1))');
+        }else{e=e.replace(/sin\(/g,'Math.sin(');e=e.replace(/cos\(/g,'Math.cos(');e=e.replace(/tan\(/g,'Math.tan(');}
+        e=e.replace(/log\(/g,'Math.log10(');e=e.replace(/√\(/g,'Math.sqrt(');
+        var r=eval(e);
+        if(typeof r==='number'&&!Number.isInteger(r))r=parseFloat(r.toPrecision(12));
+        d.textContent=r;
+    }catch(err){d.textContent='خطا';setTimeout(clearCalc,1500);}
+}
+
+// ==================== ماشین حساب علمی ====================
+function sciInsert(v){
+    var d=document.getElementById('sciDisplay');
+    var dv=v;if(v==='*')dv='×';if(v==='/')dv='÷';if(v==='-')dv='−';
+    if(d.textContent==='0'&&v>='0'&&v<='9')d.textContent=v;
+    else if(d.textContent==='0'&&v==='.')d.textContent='0.';
+    else if(d.textContent==='0'&&!['!','+','-','*','/',')','\u2212'].includes(v))d.textContent=dv;
+    else d.textContent+=dv;
+}
+function toggleParen(){
+    var d=document.getElementById('sciDisplay'),t=d.textContent;
+    var o=(t.match(/\(/g)||[]).length,c=(t.match(/\)/g)||[]).length;
+    if(o>c)d.textContent+=')';else{if(t==='0')d.textContent='(';else d.textContent+='(';}
+}
+function clearSci(){document.getElementById('sciDisplay').textContent='0';}
+
+function calculateSci(){
+    var d=document.getElementById('sciDisplay');
+    try{
+        var e=d.textContent;
+        var oc=(e.match(/\(/g)||[]).length,cc=(e.match(/\)/g)||[]).length;
+        for(var i=0;i<oc-cc;i++)e+=')';
+        e=e.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/π/g,'('+Math.PI+')');
+        e=e.replace(/(?<![a-zA-Z])e(?![a-zA-Z^])/g,'('+Math.E+')');
+        e=e.replace(/(\d+(?:\.\d+)?)!/g,'factorial($1)');
+        while(e.includes(')!'))e=e.replace(/\(([^()]+)\)!/g,'factorial($1)');
+        if(sciAngleMode==='deg'){
+            e=e.replace(/asin\(([^)]+)\)/g,'radToDeg(Math.asin($1))');
+            e=e.replace(/acos\(([^)]+)\)/g,'radToDeg(Math.acos($1))');
+            e=e.replace(/atan\(([^)]+)\)/g,'radToDeg(Math.atan($1))');
+        }else{e=e.replace(/asin\(/g,'Math.asin(');e=e.replace(/acos\(/g,'Math.acos(');e=e.replace(/atan\(/g,'Math.atan(');}
+        e=e.replace(/sinh\(/g,'Math.sinh(');e=e.replace(/cosh\(/g,'Math.cosh(');e=e.replace(/tanh\(/g,'Math.tanh(');
+        if(sciAngleMode==='deg'){
+            e=e.replace(/sin\(([^)]+)\)/g,'Math.sin(degToRad($1))');
+            e=e.replace(/cos\(([^)]+)\)/g,'Math.cos(degToRad($1))');
+            e=e.replace(/tan\(([^)]+)\)/g,'Math.tan(degToRad($1))');
+        }else{e=e.replace(/sin\(/g,'Math.sin(');e=e.replace(/cos\(/g,'Math.cos(');e=e.replace(/tan\(/g,'Math.tan(');}
+        e=e.replace(/log\(/g,'Math.log10(');e=e.replace(/ln\(/g,'Math.log(');e=e.replace(/∛\(/g,'Math.cbrt(');e=e.replace(/√\(/g,'Math.sqrt(');e=e.replace(/abs\(/g,'Math.abs(');e=e.replace(/e\^\(/g,'Math.exp(');e=e.replace(/10\^\(([^)]+)\)/g,'Math.pow(10,$1)');
+        var r=eval(e);
+        if(typeof r==='number'&&!Number.isInteger(r))r=parseFloat(r.toPrecision(12));
+        d.textContent=r;
+    }catch(err){d.textContent='خطا';setTimeout(clearSci,1500);}
+}
+
+// ==================== تبدیل واحد ====================
+var unitData={'طول':{units:['متر','کیلومتر','سانتی‌متر','میلی‌متر','مایل','فوت','اینچ','یارد'],toBase:[1,1000,.01,.001,1609.34,.3048,.0254,.9144]},'وزن':{units:['کیلوگرم','گرم','میلی‌گرم','تن','پوند','اونس'],toBase:[1,.001,.000001,1000,.45359,.028349]},'دما':{units:['سلسیوس','فارنهایت','کلوین'],toBase:null},'مساحت':{units:['متر مربع','کیلومتر مربع','هکتار','سانتیمتر مربع','فوت مربع','آکر'],toBase:[1,1e6,1e4,.0001,.092903,4046.86]},'حجم':{units:['لیتر','میلی‌لیتر','متر مکعب','گالن','فنجان','قاشق غذاخوری'],toBase:[1,.001,1000,3.78541,.236588,.0147868]},'سرعت':{units:['متر/ثانیه','کیلومتر/ساعت','مایل/ساعت','گره دریایی'],toBase:[1,1/3.6,.44704,.514444]},'انرژی':{units:['ژول','کیلوژول','کالری','کیلوکالری','واحد حرارتی'],toBase:[1,1000,4.184,4184,1055.06]},'زمان':{units:['ثانیه','دقیقه','ساعت','روز','هفته'],toBase:[1,60,3600,86400,604800]}};
+var activeCat='طول';
+function initUnit(){var cats=document.getElementById('unit-cats');cats.innerHTML='';Object.keys(unitData).forEach(function(k){var b=document.createElement('button');b.className='unit-cat'+(k===activeCat?' active':'');b.textContent=k;b.onclick=function(){activeCat=k;initUnit();convertFrom();};cats.appendChild(b);});var data=unitData[activeCat];var fs=document.getElementById('cv-from-unit'),ts=document.getElementById('cv-to-unit');fs.innerHTML='';ts.innerHTML='';data.units.forEach(function(u,i){fs.innerHTML+='<option value="'+i+'">'+u+'</option>';ts.innerHTML+='<option value="'+i+'">'+u+'</option>';});ts.selectedIndex=1;convertFrom();}
+function convertFrom(){var data=unitData[activeCat];var fv=parseFloat(document.getElementById('cv-from-val').value);var fi=parseInt(document.getElementById('cv-from-unit').value);var ti=parseInt(document.getElementById('cv-to-unit').value);if(isNaN(fv)){document.getElementById('cv-to-val').value='';document.getElementById('conv-formula').textContent='';document.getElementById('conv-ratio').textContent='';return;}var result;if(activeCat==='دما'){result=convertTemp(fv,fi,ti);}else{result=fv*data.toBase[fi]/data.toBase[ti];}document.getElementById('cv-to-val').value=parseFloat(result.toFixed(8));updateFormula(fi,ti,fv,result);updateRatio(fi,ti);}
+function convertTo(){var data=unitData[activeCat];var tv=parseFloat(document.getElementById('cv-to-val').value);var fi=parseInt(document.getElementById('cv-from-unit').value);var ti=parseInt(document.getElementById('cv-to-unit').value);if(isNaN(tv)){document.getElementById('cv-from-val').value='';return;}var result;if(activeCat==='دما'){result=convertTemp(tv,ti,fi);}else{result=tv*data.toBase[ti]/data.toBase[fi];}document.getElementById('cv-from-val').value=parseFloat(result.toFixed(8));updateFormula(fi,ti,result,tv);updateRatio(fi,ti);}
+function convertTemp(v,from,to){var c;if(from===0)c=v;else if(from===1)c=(v-32)/1.8;else c=v-273.15;if(to===0)return c;if(to===1)return c*1.8+32;return c+273.15;}
+function updateFormula(fi,ti,fv,tv){var d=unitData[activeCat];document.getElementById('conv-formula').textContent=fv+' '+d.units[fi]+' = '+tv+' '+d.units[ti];}
+function updateRatio(fi,ti){var d=unitData[activeCat];if(activeCat==='دما'){document.getElementById('conv-ratio').textContent='';return;}document.getElementById('conv-ratio').textContent='1 '+d.units[fi]+' = '+(d.toBase[fi]/d.toBase[ti]).toFixed(6)+' '+d.units[ti];}
+function swapUnits(){var fs=document.getElementById('cv-from-unit'),ts=document.getElementById('cv-to-unit');var fi=fs.value,ti=ts.value;fs.value=ti;ts.value=fi;var fv=document.getElementById('cv-from-val').value,tv=document.getElementById('cv-to-val').value;document.getElementById('cv-from-val').value=tv;document.getElementById('cv-to-val').value=fv;convertFrom();}
+
+// ==================== برنامه‌نویس ====================
+var currentBase='DEC';
+function changeBase(base,btn){currentBase=base;document.querySelectorAll('.base-btn').forEach(function(b){b.classList.remove('active')});btn.classList.add('active');updateProgDisplay();}
+function updateProgDisplay(){var v=parseInt(document.getElementById('progInput').value)||0;document.getElementById('decVal').textContent=v;document.getElementById('hexVal').textContent=v.toString(16).toUpperCase();document.getElementById('octVal').textContent=v.toString(8);document.getElementById('binVal').textContent=v.toString(2);var d=document.getElementById('progDisplay');if(currentBase==='DEC')d.textContent=v;else if(currentBase==='HEX')d.textContent=v.toString(16).toUpperCase();else if(currentBase==='OCT')d.textContent=v.toString(8);else d.textContent=v.toString(2);}
+
+// ==================== نمودار ====================
+var G={xMin:-10,xMax:10,yMin:-10,yMax:10,autoY:true,drag:false,sx:0,sy:0,dx0:0,dx1:0,dy0:0,dy1:0,pinch:0};
+var gCol=['#667eea','#e74c3c','#2ecc71','#e67e22','#9b59b6','#1abc9c','#f39c12','#3498db'];
+
+function parseExpr(raw){
+    var e=raw.trim();
+    while(e.indexOf('|')!==-1)e=e.replace(/\|([^|]+)\|/,'abs($1)');
+    var fns=['asin','acos','atan','sinh','cosh','tanh','sqrt','cbrt','floor','ceil','round','sign','sin','cos','tan','abs','log','ln','exp'];
+    var tk={},ti=0;
+    fns.forEach(function(fn){
+        var r=new RegExp('\\b'+fn+'\\s*\\(','g');
+        e=e.replace(r,function(){var k='_F'+ti+'_(';tk['_F'+ti+'_']=fn;ti++;return k;});
+    });
+    e=e.replace(/\bpi\b/gi,'_PI_');e=e.replace(/π/g,'_PI_');
+    e=e.replace(/(?<![a-zA-Z0-9.])e(?![a-zA-Z0-9])/g,'_EU_');
+    e=e.replace(/(\d)x/g,'$1*x');e=e.replace(/(\d)\(/g,'$1*(');e=e.replace(/x\(/g,'x*(');
+    e=e.replace(/\)(\d)/g,')*$1');e=e.replace(/\)x/g,')*x');e=e.replace(/\)\(/g,')*(');
+    e=e.replace(/(\d)(_F)/g,'$1*$2');e=e.replace(/x(_F)/g,'x*$1');e=e.replace(/\)(_F)/g,')*$1');
+    e=e.replace(/(\d)(_PI_)/g,'$1*$2');e=e.replace(/x(_PI_)/g,'x*$1');e=e.replace(/(_PI_)x/g,'$1*x');e=e.replace(/(_PI_)(\d)/g,'$1*$2');e=e.replace(/(_PI_)\(/g,'$1*(');e=e.replace(/\)(_PI_)/g,')*$1');
+    e=e.replace(/(\d)(_EU_)/g,'$1*$2');e=e.replace(/x(_EU_)/g,'x*$1');e=e.replace(/(_EU_)x/g,'$1*x');e=e.replace(/(_EU_)(\d)/g,'$1*$2');e=e.replace(/(_EU_)\(/g,'$1*(');e=e.replace(/\)(_EU_)/g,')*$1');
+    e=e.replace(/xx/g,'x*x');e=e.replace(/\^/g,'**');
+    var mp={sin:'Math.sin',cos:'Math.cos',tan:'Math.tan',asin:'Math.asin',acos:'Math.acos',atan:'Math.atan',sinh:'Math.sinh',cosh:'Math.cosh',tanh:'Math.tanh',sqrt:'Math.sqrt',cbrt:'Math.cbrt',abs:'Math.abs',log:'Math.log10',ln:'Math.log',exp:'Math.exp',floor:'Math.floor',ceil:'Math.ceil',round:'Math.round',sign:'Math.sign'};
+    for(var k in tk){var mf=mp[tk[k]]||tk[k];while(e.indexOf(k)!==-1)e=e.replace(k,mf);}
+    while(e.indexOf('_PI_')!==-1)e=e.replace('_PI_','Math.PI');
+    while(e.indexOf('_EU_')!==-1)e=e.replace('_EU_','Math.E');
+    return e;
+}
+function evalF(p,xv){try{var x=xv;var r=eval(p);return(typeof r==='number'&&isFinite(r))?r:null;}catch(er){return null;}}
+function adaptN(p,x0,x1,w){var n=600,dx=(x1-x0)/n,sc=0,pv=evalF(p,x0);for(var i=1;i<=n;i++){var y=evalF(p,x0+i*dx);if(y!==null&&pv!==null&&((y>0&&pv<0)||(y<0&&pv>0)))sc++;pv=y;}return Math.min(Math.max(w*3,sc*120),60000);}
+function m2c(mx,my,w,h){return{x:(mx-G.xMin)/(G.xMax-G.xMin)*w,y:h-(my-G.yMin)/(G.yMax-G.yMin)*h};}
+function c2m(px,py,w,h){return{x:G.xMin+px/w*(G.xMax-G.xMin),y:G.yMax-py/h*(G.yMax-G.yMin)};}
+function niceStep(r){var g=r/10,m=Math.pow(10,Math.floor(Math.log10(g))),d=g/m;return d<=1.5?m:d<=3?2*m:d<=7?5*m:10*m;}
+
+function drawGraph(){
+    var canvas=document.getElementById('canvas'),ctx=canvas.getContext('2d');
+    var dpr=window.devicePixelRatio||1,rect=canvas.parentElement.getBoundingClientRect();
+    canvas.width=rect.width*dpr;canvas.height=500*dpr;canvas.style.height='500px';ctx.scale(dpr,dpr);
+    var w=rect.width,h=500;
+    G.xMin=parseFloat(document.getElementById('xMin').value)||-10;
+    G.xMax=parseFloat(document.getElementById('xMax').value)||10;
+    if(G.xMin>=G.xMax){G.xMin=-10;G.xMax=10;}
+    var yMi=document.getElementById('yMinInput').value,yMa=document.getElementById('yMaxInput').value;
+    G.autoY=(yMi===''&&yMa==='');
+    var rows=document.querySelectorAll('.func-row'),funcs=[];
+    rows.forEach(function(r,i){var inp=r.querySelector('input[type="text"]'),col=r.querySelector('input[type="color"]');if(inp&&inp.value.trim()){funcs.push({raw:inp.value.trim(),parsed:parseExpr(inp.value.trim()),color:col?col.value:gCol[i%gCol.length]});}});
+    if(!funcs.length){ctx.fillStyle='#fafbfc';ctx.fillRect(0,0,w,h);return;}
+    if(G.autoY){var ay=[];funcs.forEach(function(f){for(var i=0;i<=3000;i++){var xv=G.xMin+(G.xMax-G.xMin)*i/3000,yv=evalF(f.parsed,xv);if(yv!==null&&Math.abs(yv)<1e8)ay.push(yv);}});if(ay.length){ay.sort(function(a,b){return a-b});var tc=Math.floor(ay.length*.03),tr=ay.slice(tc,ay.length-tc);if(tr.length){var lo=tr[0],hi=tr[tr.length-1],pd=(hi-lo)*.15||2;G.yMin=lo-pd;G.yMax=hi+pd;}else{G.yMin=-10;G.yMax=10;}}else{G.yMin=-10;G.yMax=10;}}else{G.yMin=parseFloat(yMi)||-10;G.yMax=parseFloat(yMa)||10;}
+    if(G.yMin>=G.yMax){G.yMin=-10;G.yMax=10;}
+    ctx.fillStyle='#fafbfc';ctx.fillRect(0,0,w,h);
+    var xs=niceStep(G.xMax-G.xMin),ys=niceStep(G.yMax-G.yMin);
+    ctx.font='11px JetBrains Mono,monospace';ctx.textAlign='center';
+    for(var gx=Math.ceil(G.xMin/xs)*xs;gx<=G.xMax;gx+=xs){var p=m2c(gx,0,w,h);ctx.strokeStyle='#ececec';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(p.x,0);ctx.lineTo(p.x,h);ctx.stroke();if(Math.abs(gx)>xs*.01){var ly=m2c(0,0,w,h).y;ly=Math.min(h-5,Math.max(15,ly+16));ctx.fillStyle='#aaa';ctx.fillText(+gx.toPrecision(6)+'',p.x,ly);}}
+    ctx.textAlign='left';
+    for(var gy=Math.ceil(G.yMin/ys)*ys;gy<=G.yMax;gy+=ys){var p=m2c(0,gy,w,h);ctx.strokeStyle='#ececec';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,p.y);ctx.lineTo(w,p.y);ctx.stroke();if(Math.abs(gy)>ys*.01){var lx=m2c(0,0,w,h).x;lx=Math.min(w-40,Math.max(5,lx+6));ctx.fillStyle='#aaa';ctx.fillText(+gy.toPrecision(6)+'',lx,p.y-4);}}
+    var oy=m2c(0,0,w,h).y;if(oy>=0&&oy<=h){ctx.strokeStyle='#555';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(0,oy);ctx.lineTo(w,oy);ctx.stroke();ctx.fillStyle='#555';ctx.beginPath();ctx.moveTo(w,oy);ctx.lineTo(w-8,oy-4);ctx.lineTo(w-8,oy+4);ctx.fill();}
+    var ox=m2c(0,0,w,h).x;if(ox>=0&&ox<=w){ctx.strokeStyle='#555';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(ox,0);ctx.lineTo(ox,h);ctx.stroke();ctx.fillStyle='#555';ctx.beginPath();ctx.moveTo(ox,0);ctx.lineTo(ox-4,8);ctx.lineTo(ox+4,8);ctx.fill();}
+    if(ox>10&&ox<w-10&&oy>10&&oy<h-10){ctx.fillStyle='#888';ctx.font='11px JetBrains Mono,monospace';ctx.textAlign='right';ctx.fillText('0',ox-6,oy+14);}
+    funcs.forEach(function(f){var ns=adaptN(f.parsed,G.xMin,G.xMax,w),step=(G.xMax-G.xMin)/ns;ctx.strokeStyle=f.color;ctx.lineWidth=2.5;ctx.beginPath();var valid=false,lcy=0,lmy=0;for(var i=0;i<=ns;i++){var xv=G.xMin+i*step,yv=evalF(f.parsed,xv);if(yv===null){valid=false;continue;}var p=m2c(xv,yv,w,h);if(valid){var cj=Math.abs(p.y-lcy),mj=Math.abs(yv-lmy),yr=G.yMax-G.yMin;if(cj>h*.35&&mj>yr*.35){var mid=evalF(f.parsed,xv-step/2);if(mid===null||Math.abs(mid-lmy)>yr*.25)valid=false;}}if(!valid){ctx.moveTo(p.x,p.y);valid=true;}else ctx.lineTo(p.x,p.y);lcy=p.y;lmy=yv;}ctx.stroke();});
+    var info=document.getElementById('graphInfo'),ih='';funcs.forEach(function(f,i){ih+='<span><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:'+f.color+'"></span> f'+(i+1)+'(x) = '+f.raw+'</span>';});ih+='<span>📐 X:['+G.xMin.toFixed(2)+', '+G.xMax.toFixed(2)+']</span><span>📐 Y:['+G.yMin.toFixed(2)+', '+G.yMax.toFixed(2)+']</span>';info.innerHTML=ih;
+}
+function addFuncRow(){var l=document.getElementById('funcList'),c=l.querySelectorAll('.func-row').length,d=document.createElement('div');d.className='func-row';d.innerHTML='<input type="color" class="func-color" value="'+gCol[c%gCol.length]+'"><input type="text" value="" placeholder="مثلاً: cos(x), |2x|, ..."><button class="func-remove" onclick="removeFuncRow(this)">×</button>';l.appendChild(d);}
+function removeFuncRow(b){var l=document.getElementById('funcList');if(l.querySelectorAll('.func-row').length>1)b.parentElement.remove();}
+function setPreset(expr){var inp=document.querySelector('#funcList .func-row input[type="text"]');if(inp)inp.value=expr;drawGraph();}
+function resetZoom(){document.getElementById('xMin').value=-10;document.getElementById('xMax').value=10;document.getElementById('yMinInput').value='';document.getElementById('yMaxInput').value='';G.xMin=-10;G.xMax=10;G.autoY=true;drawGraph();}
+function exportGraph(){var c=document.getElementById('canvas'),a=document.createElement('a');a.download='graph.png';a.href=c.toDataURL('image/png');a.click();}
+function syncInputs(){document.getElementById('xMin').value=G.xMin.toFixed(2);document.getElementById('xMax').value=G.xMax.toFixed(2);document.getElementById('yMinInput').value=G.yMin.toFixed(2);document.getElementById('yMaxInput').value=G.yMax.toFixed(2);}
+
+// رویدادهای نمودار
+(function(){
+    var cv=document.getElementById('canvas');
+    cv.addEventListener('mousemove',function(e){var r=cv.getBoundingClientRect(),m=c2m(e.clientX-r.left,e.clientY-r.top,r.width,r.height);document.getElementById('graphCoords').textContent='x: '+m.x.toFixed(4)+'  y: '+m.y.toFixed(4);});
+    cv.addEventListener('wheel',function(e){e.preventDefault();var r=cv.getBoundingClientRect(),m=c2m(e.clientX-r.left,e.clientY-r.top,r.width,r.height),f=e.deltaY>0?1.12:1/1.12;G.xMin=m.x-(m.x-G.xMin)*f;G.xMax=m.x+(G.xMax-m.x)*f;G.yMin=m.y-(m.y-G.yMin)*f;G.yMax=m.y+(G.yMax-m.y)*f;G.autoY=false;syncInputs();drawGraph();},{passive:false});
+    cv.addEventListener('mousedown',function(e){G.drag=true;G.sx=e.clientX;G.sy=e.clientY;G.dx0=G.xMin;G.dx1=G.xMax;G.dy0=G.yMin;G.dy1=G.yMax;cv.style.cursor='grabbing';});
+    window.addEventListener('mousemove',function(e){if(!G.drag)return;var r=cv.getBoundingClientRect(),dx=e.clientX-G.sx,dy=e.clientY-G.sy;G.xMin=G.dx0-dx/r.width*(G.dx1-G.dx0);G.xMax=G.dx1-dx/r.width*(G.dx1-G.dx0);G.yMin=G.dy0+dy/r.height*(G.dy1-G.dy0);G.yMax=G.dy1+dy/r.height*(G.dy1-G.dy0);G.autoY=false;syncInputs();drawGraph();});
+    window.addEventListener('mouseup',function(){if(G.drag){G.drag=false;cv.style.cursor='crosshair';}});
+    cv.addEventListener('touchstart',function(e){if(e.touches.length===1){var t=e.touches[0];G.drag=true;G.sx=t.clientX;G.sy=t.clientY;G.dx0=G.xMin;G.dx1=G.xMax;G.dy0=G.yMin;G.dy1=G.yMax;}else if(e.touches.length===2){G.drag=false;G.pinch=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);G.dx0=G.xMin;G.dx1=G.xMax;G.dy0=G.yMin;G.dy1=G.yMax;}},{passive:true});
+    cv.addEventListener('touchmove',function(e){e.preventDefault();if(e.touches.length===1&&G.drag){var t=e.touches[0],r=cv.getBoundingClientRect(),dx=t.clientX-G.sx,dy=t.clientY-G.sy;G.xMin=G.dx0-dx/r.width*(G.dx1-G.dx0);G.xMax=G.dx1-dx/r.width*(G.dx1-G.dx0);G.yMin=G.dy0+dy/r.height*(G.dy1-G.dy0);G.yMax=G.dy1+dy/r.height*(G.dy1-G.dy0);G.autoY=false;syncInputs();drawGraph();}else if(e.touches.length===2){var nd=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY),f=G.pinch/nd,cx=(G.dx0+G.dx1)/2,cy=(G.dy0+G.dy1)/2,hw=(G.dx1-G.dx0)/2*f,hh=(G.dy1-G.dy0)/2*f;G.xMin=cx-hw;G.xMax=cx+hw;G.yMin=cy-hh;G.yMax=cy+hh;G.autoY=false;syncInputs();drawGraph();}},{passive:false});
+    cv.addEventListener('touchend',function(){G.drag=false;});
+})();
+
+// ==================== تم تاریک/روشن ====================
+function toggleTheme(){
+    var body=document.body;
+    var btn=document.querySelector('.theme-toggle');
+    body.classList.toggle('dark');
+    var isDark=body.classList.contains('dark');
+    btn.textContent=isDark?'☀️':'🌙';
+    localStorage.setItem('theme',isDark?'dark':'light');
+}
+// بارگذاری تم ذخیره‌شده
+(function(){
+    var saved=localStorage.getItem('theme');
+    if(saved==='dark'){
+        document.body.classList.add('dark');
+        document.querySelector('.theme-toggle').textContent='☀️';
+    }
+})();
+
+// اجرای اولیه
+initUnit();
+updateProgDisplay();
+</script>
+</body>
+</html>
